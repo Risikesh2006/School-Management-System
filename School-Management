@@ -1,0 +1,53 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Student {
+    string name;
+    int rollNo;
+    float marks;
+
+public:
+    Student(string n, int r, float m) {
+        name = n;
+        rollNo = r;
+        marks = m;
+    }
+
+    void showDetails() {
+        cout << "\nStudent Name: " << name
+             << " | Roll No: " << rollNo
+             << " | Marks: " << marks << endl;
+    }
+
+    void updateMarks(float m) {
+        marks = m;
+        cout << "Marks updated to " << marks << endl;
+    }
+};
+
+int main() {
+    Student s1("Amit", 101, 85.5);
+
+    int choice;
+    float newMarks;
+
+    while (true) {
+        cout << "\n==== School Management ====\n";
+        cout << "1. Show Student\n";
+        cout << "2. Update Marks\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) s1.showDetails();
+        else if (choice == 2) {
+            cout << "Enter new marks: ";
+            cin >> newMarks;
+            s1.updateMarks(newMarks);
+        }
+        else if (choice == 0) break;
+        else cout << "Invalid choice!\n";
+    }
+    return 0;
+}
