@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D1117;
+    --panel: #161B22;
+    --panel-alt: #1C2129;
+    --border: #30363D;
+    --text: #C9D1D9;
+    --muted: #6E7681;
+    --green: #7EE787;
+    --red: #FF7B72;
+    --blue: #58A6FF;
+    --amber: #E3B341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    width: 100%;
+  }
+  input:focus, select:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .field { margin-bottom: 18px; }
+  code, .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* ---------- TOP BAR ---------- */
+  header.topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(13,17,23,0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .brand .dot { color: var(--green); }
+  nav.menu { display: flex; gap: 4px; overflow-x: auto; }
+  nav.menu a {
+    font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--muted);
+    padding: 8px 14px; border-radius: 6px; white-space: nowrap; transition: all .15s ease;
+    border: 1px solid transparent;
+  }
+  nav.menu a:hover { color: var(--text); }
+  nav.menu a.active { color: var(--green); background: rgba(126,231,135,0.08); border-color: rgba(126,231,135,0.3); }
+
+  /* ---------- LAYOUT ---------- */
+  main { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+  .page-head { margin-bottom: 32px; }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--blue); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 10px; }
+  h1 { font-family: 'JetBrains Mono', monospace; font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; margin-bottom: 8px; }
+  .subtext { color: var(--muted); font-size: .95rem; max-width: 560px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 600; font-family: 'IBM Plex Mono', monospace;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-primary { background: var(--green); color: #071A0D; border-color: var(--green); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(126,231,135,.18); color:#071A0D; }
+  .btn-danger { color: var(--red); }
+  .btn-danger:hover { border-color: var(--red); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+
+  /* ---------- CARDS / STATS ---------- */
+  .stat-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 40px; }
+  @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .stat-card .label { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .stat-card .value { font-family: 'JetBrains Mono', monospace; font-size: 1.9rem; font-weight: 700; }
+  .stat-card .value.green { color: var(--green); }
+  .stat-card .value.blue { color: var(--blue); }
+  .stat-card .value.amber { color: var(--amber); }
+
+  .section { margin-bottom: 44px; }
+  .section-title { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+
+  .class-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 640px) { .class-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .class-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .class-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .class-card:hover { border-color: var(--green); transform: translateY(-2px); }
+  .class-card h3 { font-size: 1.05rem; font-family: 'JetBrains Mono', monospace; }
+  .class-card .meta { color: var(--muted); font-size: .85rem; }
+  .class-card .row { display: flex; justify-content: space-between; align-items: center; }
+
+  .panel-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px;
+  }
+  .panel-box.narrow { max-width: 480px; }
+
+  /* ---------- TABLE ---------- */
+  table.data { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.data th {
+    text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em; padding: 10px 14px; border-bottom: 1px solid var(--border);
+  }
+  table.data td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data tr:hover td { background: rgba(255,255,255,0.015); }
+  .roll-tag { font-family: 'IBM Plex Mono', monospace; color: var(--blue); }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 4px 10px; border-radius: 100px; border: 1px solid var(--border); }
+  .pill.present { color: var(--green); border-color: rgba(126,231,135,.4); background: rgba(126,231,135,.06); }
+  .pill.absent { color: var(--red); border-color: rgba(255,123,114,.4); background: rgba(255,123,114,.06); }
+  .pill.unset { color: var(--muted); }
+
+  .att-toggle { display: flex; gap: 6px; }
+  .att-btn { padding: 5px 11px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .att-btn.present.active { background: rgba(126,231,135,.12); border-color: var(--green); color: var(--green); }
+  .att-btn.absent.active { background: rgba(255,123,114,.12); border-color: var(--red); color: var(--red); }
+
+  .empty {
+    border: 1px dashed var(--border); border-radius: 10px; padding: 40px 24px; text-align: center; color: var(--muted);
+  }
+  .empty .big { font-family: 'JetBrains Mono', monospace; color: var(--text); margin-bottom: 8px; }
+
+  form.stacked { display: flex; flex-direction: column; gap: 4px; }
+  .form-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 560px) { .form-row.two { grid-template-columns: 1fr 1fr; } }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--panel); border: 1px solid var(--green); color: var(--green);
+    font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 12px 20px; border-radius: 8px;
+    opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .breadcrumb { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .breadcrumb a:hover { color: var(--blue); }
+
+  .inline-edit { display: flex; align-items: center; gap: 8px; }
+  .inline-edit input { width: 80px; padding: 6px 8px; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 860px) { .detail-grid { grid-template-columns: 320px 1fr; } }
+
+  .id-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
+  .id-card .avatar {
+    width: 56px; height: 56px; border-radius: 10px; background: rgba(126,231,135,.1); border: 1px solid rgba(126,231,135,.3);
+    display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--green); font-size: 1.3rem; margin-bottom: 16px;
+  }
+  .id-card h2 { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; margin-bottom: 4px; }
+  .id-card .meta { color: var(--muted); font-size: .85rem; margin-bottom: 18px; }
+  .id-card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: .88rem; }
+  .id-card dt { color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; align-self: center; }
+  .id-card dd { font-weight: 600; }
+
+  footer.appfoot { border-top: 1px solid var(--border); padding: 24px; text-align: center; color: var(--muted); font-size: .8rem; font-family: 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot">&gt;_</span> student_manager</div>
+    <nav class="menu" id="mainNav">
+      <a href="#/dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#/classes" data-route="classes">Classes</a>
+      <a href="#/add-student" data-route="add-student">Add Student</a>
+      <a href="#/update-marks" data-route="update-marks">Update Marks</a>
+      <a href="#/attendance" data-route="attendance">Attendance</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="appfoot">student_manager &middot; runs entirely in this browser tab &middot; data resets on refresh</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE ============ */
+let nextClassId = 3;
+let nextStudentId = 6;
+
+const state = {
+  classes: [
+    { id: 1, name: "Class 10 - A", students: [
+      { id: 1, roll: 1, name: "Aditya Sharma", marks: 88 },
+      { id: 2, roll: 2, name: "Riya Patel", marks: 76 },
+      { id: 3, roll: 3, name: "Karan Mehta", marks: 92 }
+    ]},
+    { id: 2, name: "Class 9 - B", students: [
+      { id: 4, roll: 1, name: "Sneha Iyer", marks: 81 },
+      { id: 5, roll: 2, name: "Vikram Singh", marks: 69 }
+    ]}
+  ],
+  attendance: {} // attendance[date][studentId] = 'present' | 'absent'
+};
+
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+/* ============ HELPERS ============ */
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function findClass(id) { return state.classes.find(c => c.id === Number(id)); }
+function findStudent(id) {
+  id = Number(id);
+  for (const c of state.classes) {
+    const s = c.students.find(s => s.id === id);
+    if (s) return { student: s, cls: c };
+  }
+  return null;
+}
+function totalStudents() { return state.classes.reduce((n, c) => n + c.students.length, 0); }
+function allStudents() { return state.classes.flatMap(c => c.students.map(s => ({ ...s, className: c.name, classId: c.id }))); }
+
+function attendanceFor(date, studentId) {
+  return (state.attendance[date] || {})[studentId] || null;
+}
+function setAttendance(date, studentId, status) {
+  if (!state.attendance[date]) state.attendance[date] = {};
+  state.attendance[date][studentId] = status;
+}
+function todaysAttendanceSummary() {
+  const date = todayStr();
+  const rec = state.attendance[date] || {};
+  const total = totalStudents();
+  const present = Object.values(rec).filter(v => v === 'present').length;
+  const marked = Object.keys(rec).length;
+  return { present, total, marked };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ============ ROUTING ============ */
+function navigate(hash) { window.location.hash = hash; }
+
+function currentRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
+  const [route, ...rest] = raw.split('/');
+  return { route, params: rest };
+}
+
+function render() {
+  const { route, params } = currentRoute();
+  document.querySelectorAll('#mainNav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === route);
+  });
+
+  const app = document.getElementById('app');
+  switch (route) {
+    case 'dashboard': app.innerHTML = viewDashboard(); break;
+    case 'classes': app.innerHTML = viewClasses(); break;
+    case 'class': app.innerHTML = viewClassDetail(params[0]); break;
+    case 'student': app.innerHTML = viewStudentDetail(params[0]); break;
+    case 'add-student': app.innerHTML = viewAddStudent(); break;
+    case 'update-marks': app.innerHTML = viewUpdateMarks(); break;
+    case 'attendance': app.innerHTML = viewAttendance(params[0]); break;
+    default: app.innerHTML = viewDashboard();
+  }
+  wireUpdateMarksSelect();
+  wireAttendanceSelect();
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', render);
+
+/* ============ VIEW: DASHBOARD ============ */
+function viewDashboard() {
+  const summary = todaysAttendanceSummary();
+  const pct = summary.total ? Math.round((summary.present / summary.total) * 100) : 0;
+
+  const recent = state.classes.slice(0, 4).map(c => `
+    <div class="class-card">
+      <div class="row">
+        <h3>${esc(c.name)}</h3>
+        <span class="meta">${c.students.length} student${c.students.length === 1 ? '' : 's'}</span>
+      </div>
+      <a class="btn btn-sm" href="#/class/${c.id}">View Class &rarr;</a>
+    </div>`).join('');
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Overview</div>
+      <h1>Good day &mdash; here's where things stand.</h1>
+      <p class="subtext">A quick snapshot across every class you're managing.</p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="#/add-student">+ Add Student</a>
+      <a class="btn" href="#/classes">+ New Class</a>
+      <a class="btn" href="#/attendance">Take Attendance</a>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">Total Classes</div><div class="value">${state.classes.length}</div></div>
+      <div class="stat-card"><div class="label">Total Students</div><div class="value blue">${totalStudents()}</div></div>
+      <div class="stat-card"><div class="label">Present Today</div><div class="value green">${summary.present}/${summary.total}</div></div>
+      <div class="stat-card"><div class="label">Attendance Taken</div><div class="value amber">${summary.marked ? pct + '%' : '&mdash;'}</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Your Classes</div>
+      ${state.classes.length ? `<div class="class-grid">${recent}</div>` : emptyState('No classes yet', 'Create your first class to start adding students.', '#/classes', 'Create a class')}
+    </div>
+  `;
+}
+
+/* ============ VIEW: CLASSES ============ */
+function viewClasses() {
+  const cards = state.classes.map(c => `
+    <div class="class-card">
+      <div class="row">
+        <h3>${esc(c.name)}</h3>
+        <span class="meta">${c.students.length} student${c.students.length === 1 ? '' : 's'}</span>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <a class="btn btn-sm" href="#/class/${c.id}">View Class</a>
+        <a class="btn btn-sm" href="#/add-student/${c.id}">+ Student</a>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Classes</div>
+      <h1>Manage your classes.</h1>
+      <p class="subtext">Create a class, then add students to it from the Add Student page.</p>
+    </div>
+
+    <div class="panel-box narrow" style="margin-bottom:36px;">
+      <div class="section-title" style="margin-bottom:14px;">Create a new class</div>
+      <form class="stacked" onsubmit="return handleCreateClass(event)">
+        <div class="field">
+          <label for="newClassName">Class name</label>
+          <input id="newClassName" type="text" placeholder="e.g. Class 8 - C" required>
+        </div>
+        <button class="btn btn-primary" type="submit">+ Create Class</button>
+      </form>
+    </div>
+
+    <div class="section">
+      <div class="section-title">All Classes (${state.classes.length})</div>
+      ${state.classes.length ? `<div class="class-grid">${cards}</div>` : emptyState('No classes yet', 'Use the form above to create your first class.')}
+    </div>
+  `;
+}
+
+function handleCreateClass(e) {
+  e.preventDefault();
+  const input = document.getElementById('newClassName');
+  const name = input.value.trim();
+  if (!name) return false;
+  const id = nextClassId++;
+  state.classes.push({ id, name, students: [] });
+  showToast(`Class "${name}" created`);
+  navigate(`#/class/${id}`);
+  return false;
+}
+
+/* ============ VIEW: CLASS DETAIL ============ */
+function viewClassDetail(classId) {
+  const c = findClass(classId);
+  if (!c) return notFound('Class not found', '#/classes', 'Back to Classes');
+
+  const date = todayStr();
+  const rows = c.students.map(s => {
+    const status = attendanceFor(date, s.id);
+    return `
+      <tr>
+        <td><span class="roll-tag">#${s.roll}</span></td>
+        <td>${esc(s.name)}</td>
+        <td id="marks-cell-${s.id}">${s.marks}</td>
+        <td>${attendancePill(status)}</td>
+        <td>
+          <div class="btn-row" style="margin-bottom:0;">
+            <a class="btn btn-sm" href="#/student/${s.id}">Display</a>
+            <button class="btn btn-sm" onclick="startInlineEdit(${s.id})">Update Marks</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <div class="breadcrumb"><a href="#/classes">Classes</a> / ${esc(c.name)}</div>
+    <div class="page-head">
+      <h1>${esc(c.name)}</h1>
+      <p class="subtext">${c.students.length} student${c.students.length === 1 ? '' : 's'} enrolled.</p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="#/add-student/${c.id}">+ Add Student to this Class</a>
+      <a class="btn" href="#/attendance/${c.id}">Take Attendance</a>
+    </div>
+
+    ${c.students.length ? `
+    <div class="panel-box">
+      <table class="data">
+        <thead><tr><th>Roll</th><th>Name</th><th>Marks</th><th>Today</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>` : emptyState('No students in this class yet', 'Add your first student to get started.', `#/add-student/${c.id}`, 'Add a Student')}
+  `;
+}
+
+function attendancePill(status) {
+  if (status === 'present') return `<span class="pill present">&#9679; Present</span>`;
+  if (status === 'absent') return `<span class="pill absent">&#9679; Absent</span>`;
+  return `<span class="pill unset">Not marked</span>`;
+}
+
+function startInlineEdit(studentId) {
+  const found = findStudent(studentId);
+  if (!found) return;
+  const cell = document.getElementById(`marks-cell-${studentId}`);
+  cell.innerHTML = `
+    <div class="inline-edit">
+      <input type="number" min="0" max="100" id="edit-marks-${studentId}" value="${found.student.marks}">
+      <button class="btn btn-sm btn-primary" onclick="saveInlineEdit(${studentId})">Save</button>
+    </div>`;
+  document.getElementById(`edit-marks-${studentId}`).focus();
+}
+
+function saveInlineEdit(studentId) {
+  const found = findStudent(studentId);
+  if (!found) return;
+  const input = document.getElementById(`edit-marks-${studentId}`);
+  const val = Number(input.value);
+  if (Number.isNaN(val) || val < 0 || val > 100) { showToast('Enter marks between 0 and 100'); return; }
+  found.student.marks = val;
+  showToast(`Updated marks for ${found.student.name}`);
+  render();
+}
+
+/* ============ VIEW: STUDENT DETAIL (Display) ============ */
+function viewStudentDetail(studentId) {
+  const found = findStudent(studentId);
+  if (!found) return notFound('Student not found', '#/classes', 'Back to Classes');
+  const { student: s, cls: c } = found;
+
+  const history = Object.keys(state.attendance)
+    .filter(date => state.attendance[date][s.id])
+    .sort((a, b) => b.localeCompare(a))
+    .slice(0, 10)
+    .map(date => `<tr><td class="mono">${date}</td><td>${attendancePill(state.attendance[date][s.id])}</td></tr>`)
+    .join('');
+
+  const initials = s.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+  return `
+    <div class="breadcrumb"><a href="#/classes">Classes</a> / <a href="#/class/${c.id}">${esc(c.name)}</a> / ${esc(s.name)}</div>
+    <div class="page-head">
+      <div class="kicker">Student Details</div>
+      <h1>${esc(s.name)}</h1>
+    </div>
+
+    <div class="detail-grid">
+      <div class="id-card">
+        <div class="avatar">${esc(initials)}</div>
+        <h2>${esc(s.name)}</h2>
+        <div class="meta">${esc(c.name)}</div>
+        <dl>
+          <dt>Roll No.</dt><dd>#${s.roll}</dd>
+          <dt>Class</dt><dd>${esc(c.name)}</dd>
+          <dt>Marks</dt><dd>${s.marks}</dd>
+          <dt>Today</dt><dd>${attendancePill(attendanceFor(todayStr(), s.id))}</dd>
+        </dl>
+        <div class="btn-row" style="margin-top:20px; margin-bottom:0;">
+          <a class="btn btn-sm btn-primary" href="#/update-marks/${s.id}">Update Marks</a>
+          <a class="btn btn-sm" href="#/attendance/${c.id}">Mark Attendance</a>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="section-title">Recent Attendance</div>
+        ${history ? `<table class="data"><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>${history}</tbody></table>`
+                  : `<p class="subtext">No attendance recorded yet for this student.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ============ VIEW: ADD STUDENT ============ */
+function viewAddStudent() {
+  const { params } = currentRoute();
+  const preselect = params[0] ? Number(params[0]) : (state.classes[0] ? state.classes[0].id : null);
+
+  const options = state.classes.map(c => `<option value="${c.id}" ${c.id === preselect ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+
+  if (!state.classes.length) {
+    return `
+      <div class="page-head"><div class="kicker">Add Student</div><h1>Add a new student.</h1></div>
+      ${emptyState('You need a class first', 'Create a class before adding students to it.', '#/classes', 'Create a class')}
+    `;
+  }
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Add Student</div>
+      <h1>Add a new student.</h1>
+      <p class="subtext">Assign the student to a class and record their roll number and marks.</p>
+    </div>
+
+    <div class="panel-box narrow">
+      <form class="stacked" onsubmit="return handleAddStudent(event)">
+        <div class="field">
+          <label for="asClass">Class</label>
+          <select id="asClass" required>${options}</select>
+        </div>
+        <div class="form-row two">
+          <div class="field">
+            <label for="asRoll">Roll number</label>
+            <input id="asRoll" type="number" min="1" placeholder="e.g. 4" required>
+          </div>
+          <div class="field">
+            <label for="asMarks">Marks</label>
+            <input id="asMarks" type="number" min="0" max="100" placeholder="0-100" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="asName">Student name</label>
+          <input id="asName" type="text" placeholder="Full name" required>
+        </div>
+        <button class="btn btn-primary" type="submit">+ Add Student</button>
+      </form>
+    </div>
+  `;
+}
+
+function handleAddStudent(e) {
+  e.preventDefault();
+  const classId = Number(document.getElementById('asClass').value);
+  const roll = Number(document.getElementById('asRoll').value);
+  const marks = Number(document.getElementById('asMarks').value);
+  const name = document.getElementById('asName').value.trim();
+  const c = findClass(classId);
+  if (!c || !name) return false;
+
+  c.students.push({ id: nextStudentId++, roll, name, marks });
+  showToast(`${name} added to ${c.name}`);
+  navigate(`#/class/${classId}`);
+  return false;
+}
+
+/* ============ VIEW: UPDATE MARKS ============ */
+function viewUpdateMarks() {
+  const { params } = currentRoute();
+  const preselectStudent = params[0] ? Number(params[0]) : null;
+  let preselectClass = null;
+  if (preselectStudent) {
+    const found = findStudent(preselectStudent);
+    if (found) preselectClass = found.cls.id;
+  }
+
+  const classOptions = state.classes.map(c => `<option value="${c.id}" ${c.id === preselectClass ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+
+  if (!state.classes.length) {
+    return `
+      <div class="page-head"><div class="kicker">Update Marks</div><h1>Update a student's marks.</h1></div>
+      ${emptyState('No classes yet', 'Create a class and add students before updating marks.', '#/classes', 'Create a class')}
+    `;
+  }
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Update Marks</div>
+      <h1>Update a student's marks.</h1>
+      <p class="subtext">Pick a class, then a student, then enter their new marks.</p>
+    </div>
+
+    <div class="panel-box narrow">
+      <form class="stacked" onsubmit="return handleUpdateMarks(event)">
+        <div class="field">
+          <label for="umClass">Class</label>
+          <select id="umClass">${classOptions}</select>
+        </div>
+        <div class="field">
+          <label for="umStudent">Student</label>
+          <select id="umStudent" data-preselect="${preselectStudent || ''}"></select>
+        </div>
+        <div class="field">
+          <label for="umMarks">New marks</label>
+          <input id="umMarks" type="number" min="0" max="100" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Marks</button>
+      </form>
+    </div>
+  `;
+}
+
+function populateUpdateMarksStudents() {
+  const classSel = document.getElementById('umClass');
+  const studentSel = document.getElementById('umStudent');
+  if (!classSel || !studentSel) return;
+  const c = findClass(classSel.value);
+  const preselect = Number(studentSel.dataset.preselect || 0);
+  studentSel.innerHTML = (c ? c.students : []).map(s =>
+    `<option value="${s.id}" ${s.id === preselect ? 'selected' : ''}>#${s.roll} &mdash; ${esc(s.name)}</option>`).join('');
+  fillMarksField();
+}
+
+function fillMarksField() {
+  const studentSel = document.getElementById('umStudent');
+  const marksInput = document.getElementById('umMarks');
+  if (!studentSel || !marksInput) return;
+  const found = findStudent(studentSel.value);
+  if (found) marksInput.value = found.student.marks;
+}
+
+function wireUpdateMarksSelect() {
+  const classSel = document.getElementById('umClass');
+  const studentSel = document.getElementById('umStudent');
+  if (!classSel) return;
+  populateUpdateMarksStudents();
+  classSel.addEventListener('change', populateUpdateMarksStudents);
+  studentSel.addEventListener('change', fillMarksField);
+}
+
+function handleUpdateMarks(e) {
+  e.preventDefault();
+  const studentId = Number(document.getElementById('umStudent').value);
+  const marks = Number(document.getElementById('umMarks').value);
+  const found = findStudent(studentId);
+  if (!found) return false;
+  found.student.marks = marks;
+  showToast(`Marks updated for ${found.student.name}`);
+  navigate(`#/class/${found.cls.id}`);
+  return false;
+}
+
+/* ============ VIEW: ATTENDANCE ============ */
+function viewAttendance(classIdParam) {
+  const preselectClass = classIdParam ? Number(classIdParam) : (state.classes[0] ? state.classes[0].id : null);
+  const classOptions = state.classes.map(c => `<option value="${c.id}" ${c.id === preselectClass ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+
+  if (!state.classes.length) {
+    return `
+      <div class="page-head"><div class="kicker">Attendance</div><h1>Take attendance.</h1></div>
+      ${emptyState('No classes yet', 'Create a class and add students before taking attendance.', '#/classes', 'Create a class')}
+    `;
+  }
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Attendance</div>
+      <h1>Take today's attendance.</h1>
+      <p class="subtext">Pick a class and date, then mark each student present or absent.</p>
+    </div>
+
+    <div class="panel-box" style="margin-bottom:24px;">
+      <div class="form-row two">
+        <div class="field" style="margin-bottom:0;">
+          <label for="attClass">Class</label>
+          <select id="attClass">${classOptions}</select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="attDate">Date</label>
+          <input id="attDate" type="date" value="${todayStr()}">
+        </div>
+      </div>
+    </div>
+
+    <div id="attendanceTableWrap"></div>
+  `;
+}
+
+function renderAttendanceTable() {
+  const wrap = document.getElementById('attendanceTableWrap');
+  const classSel = document.getElementById('attClass');
+  const dateInput = document.getElementById('attDate');
+  if (!wrap || !classSel || !dateInput) return;
+
+  const c = findClass(classSel.value);
+  const date = dateInput.value || todayStr();
+
+  if (!c || !c.students.length) {
+    wrap.innerHTML = emptyState('No students in this class', 'Add students to this class first.');
+    return;
+  }
+
+  const rows = c.students.map(s => {
+    const status = attendanceFor(date, s.id);
+    return `
+      <tr>
+        <td><span class="roll-tag">#${s.roll}</span></td>
+        <td>${esc(s.name)}</td>
+        <td>
+          <div class="att-toggle">
+            <button class="att-btn present ${status === 'present' ? 'active' : ''}" onclick="markAttendance(${s.id}, 'present')">Present</button>
+            <button class="att-btn absent ${status === 'absent' ? 'active' : ''}" onclick="markAttendance(${s.id}, 'absent')">Absent</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  const rec = state.attendance[date] || {};
+  const presentCount = c.students.filter(s => rec[s.id] === 'present').length;
+
+  wrap.innerHTML = `
+    <div class="panel-box">
+      <div class="row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div class="section-title" style="margin-bottom:0;">${esc(c.name)} &mdash; ${date}</div>
+        <span class="pill present">${presentCount}/${c.students.length} present</span>
+      </div>
+      <table class="data">
+        <thead><tr><th>Roll</th><th>Name</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function markAttendance(studentId, status) {
+  const dateInput = document.getElementById('attDate');
+  const date = dateInput.value || todayStr();
+  setAttendance(date, studentId, status);
+  renderAttendanceTable();
+}
+
+function wireAttendanceSelect() {
+  const classSel = document.getElementById('attClass');
+  const dateInput = document.getElementById('attDate');
+  if (!classSel) return;
+  renderAttendanceTable();
+  classSel.addEventListener('change', renderAttendanceTable);
+  dateInput.addEventListener('change', renderAttendanceTable);
+}
+
+/* ============ SHARED UI HELPERS ============ */
+function emptyState(title, sub, href, label) {
+  return `
+    <div class="empty">
+      <div class="big">${esc(title)}</div>
+      <p>${esc(sub)}</p>
+      ${href ? `<div style="margin-top:18px;"><a class="btn btn-primary" href="${href}">${esc(label)}</a></div>` : ''}
+    </div>`;
+}
+function notFound(title, href, label) {
+  return `<div class="page-head"><h1>${esc(title)}</h1></div>${emptyState('Nothing here', 'It may have been removed.', href, label)}`;
+}
+</script>
+</body>
+</html>
